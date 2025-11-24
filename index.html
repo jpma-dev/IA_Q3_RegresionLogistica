@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clasificador de Potencia de Motocicletas</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f9;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+    .card {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        width: 350px;
+    }
+    h2 {
+        text-align: center;
+        color: #333;
+        margin-bottom: 25px;
+    }
+    label {
+        font-weight: bold;
+        margin-top: 10px;
+        display: block;
+        color: #444;
+    }
+    input {
+        width: 100%;
+        padding: 10px;
+        margin-top: 5px;
+        margin-bottom: 15px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+    button {
+        width: 100%;
+        padding: 12px;
+        background: #007bff;
+        color: white;
+        border: none;
+        font-size: 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+    button:hover {
+        background: #0056c7;
+    }
+    .resultado {
+        margin-top: 20px;
+        text-align: center;
+        padding: 15px;
+        border-radius: 10px;
+        font-size: 18px;
+        display: none;
+    }
+    .potente {
+        background: #d4edda;
+        color: #155724;
+    }
+    .nopotente {
+        background: #f8d7da;
+        color: #721c24;
+    }
+</style>
+</head>
+<body>
+
+<div class="card">
+    <h2>¿La moto es potente?</h2>
+
+    <label>Cilindraje (ccm)</label>
+    <input type="number" id="cilindraje">
+
+    <label>Velocidad Máxima (km/h)</label>
+    <input type="number" id="velocidad">
+
+    <label>Torque (Nm)</label>
+    <input type="number" id="torque">
+
+    <label>Peso (kg)</label>
+    <input type="number" id="peso">
+
+    <button onclick="calcular()">Calcular Potencia</button>
+
+    <div id="resultado" class="resultado"></div>
+</div>
+
+<script>
+function calcular() {
+    let ccm = parseFloat(document.getElementById("cilindraje").value);
+    let vmax = parseFloat(document.getElementById("velocidad").value);
+    let torque = parseFloat(document.getElementById("torque").value);
+    let peso = parseFloat(document.getElementById("peso").value);
+
+    // ---- MODELO LOGÍSTICO ----
+    const intercepto = -36.89995990132705;
+    const b_ccm = -0.005159023492757212;
+    const b_vmax = 0.1338781702904536;
+    const b_torque = 0.14162199156016209;
+    const b_peso = 0.01431562829323087;
+
+    let h = intercepto 
+            + b_ccm * ccm
+            + b_vmax * vmax
+            + b_torque * torque
+            + b_peso * peso;
+
+    let prob = 1 / (1 + Math.exp(-h));
+
+    let res = document.getElementById("resultado");
+    res.style.display = "block";
+
+    if (prob >= 0.5) {
+        res.className = "resultado potente";
+        res.innerHTML = "✔ La moto ES POTENTE (1)<br>Probabilidad: " + prob.toFixed(4);
+    } else {
+        res.className = "resultado nopotente";
+        res.innerHTML = "✘ La moto NO es potente (0)<br>Probabilidad: " + prob.toFixed(4);
+    }
+}
+</script>
+
+</body>
+</html>
